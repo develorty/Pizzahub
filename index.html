@@ -1,0 +1,71 @@
+
+-- 🍕 PIZZA KING
+-- User: Witeeal
+-- Permission and menu system
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local OWNER = "Witeeal"
+
+local Ranks = {
+    [OWNER] = "OWNER"
+}
+
+local rank = Ranks[player.Name] or "SILVER USER"
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "PIZZA_KING"
+gui.ResetOnSpawn = false
+
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 280, 0, 300)
+frame.Position = UDim2.new(0.5, -140, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 14)
+corner.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 55)
+title.BackgroundTransparency = 1
+title.Text = "🍕 PIZZA KING"
+title.TextColor3 = Color3.fromRGB(255, 190, 50)
+title.TextSize = 25
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local rankLabel = Instance.new("TextLabel")
+rankLabel.Position = UDim2.new(0, 10, 0, 65)
+rankLabel.Size = UDim2.new(1, -20, 0, 35)
+rankLabel.BackgroundTransparency = 1
+rankLabel.Text = "RANK: " .. rank
+rankLabel.TextColor3 = Color3.new(1, 1, 1)
+rankLabel.TextSize = 17
+rankLabel.Parent = frame
+
+local features = {
+    "PIZZA Settings",
+    "Premium Features",
+    "Silver Features",
+    "User Information"
+}
+
+for i, name in ipairs(features) do
+    local button = Instance.new("TextButton")
+    button.Position = UDim2.new(0, 15, 0, 110 + (i - 1) * 43)
+    button.Size = UDim2.new(1, -30, 0, 35)
+    button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = name
+    button.TextSize = 14
+    button.Parent = frame
+
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 8)
+    btnCorner.Parent = button
+end
