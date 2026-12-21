@@ -1,71 +1,255 @@
 
--- 🍕 PIZZA KING
--- User: Witeeal
--- Permission and menu system
 
-local Players = game:GetService("Players")
-local player = Players.LocalPlayer
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIZZA KING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#111;border-bottom:2px solid #c99a35}
+h1{color:#f4ce72;margin:0;font-size:32px}
+.subtitle{color:#bda66e}
+main{max-width:1000px;margin:auto;padding:16px}
+.card{background:#171717;border:1px solid #73521e;border-radius:14px;padding:18px;margin-bottom:16px}
+h2{color:#f4ce72;font-size:19px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;background:#090909;color:white;border:1px solid #73521e;border-radius:8px}
+button{padding:11px 16px;background:linear-gradient(135deg,#f5d77e,#b98220);border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:5px}
+button.danger{background:#702d2d;color:white}
+button.secondary{background:#292929;color:#f5d77e;border:1px solid #73521e}
+.user{padding:12px;border-bottom:1px solid #403019}
+.stat{color:#f5d77e;font-size:24px;font-weight:bold}
+.feature{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #302719}
+.feature input{width:auto}
+#chat{height:260px;overflow:auto;background:#090909;padding:12px;border-radius:9px}
+.msg{padding:10px;margin:8px 0;border-radius:10px;white-space:pre-wrap}
+.bot{background:#352a19;color:#ffe4a0}
+.human{background:#26313a}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>🍕 PIZZA KING</h1>
+<p class="subtitle">PREMIUM CONTROL CENTER</p>
+</header>
+<main>
 
-local OWNER = "Witeeal"
+<section class="card">
+<h2>👑 OWNER PANEL</h2>
+<input value="Witeeal" readonly>
+<p>OWNER ACCOUNT</p>
+</section>
 
-local Ranks = {
-    [OWNER] = "OWNER"
+<section class="card">
+<h2>➕ ADD USER</h2>
+<input id="username" placeholder="Username">
+<select id="rank">
+<option>SILVER USER</option>
+<option>PREMIUM</option>
+<option>PREMIUM ADMIN</option>
+<option>OWNER ASSISTANT</option>
+</select>
+<button onclick="addUser()">ADD USER</button>
+</section>
+
+<section class="card">
+<h2>🎛️ PIZZA FEATURES CONTROL</h2>
+<div id="features"></div>
+<button onclick="saveFeatures()">SAVE SETTINGS</button>
+</section>
+
+<section class="card">
+<h2>👥 USER MANAGEMENT</h2>
+<div id="users"></div>
+</section>
+
+<section class="card">
+<h2>📊 STATISTICS</h2>
+<p id="stats"></p>
+</section>
+
+<section class="card">
+<h2>🤖 PIZZA AI SUPPORT</h2>
+<p>مساعد الدعم الآلي متاح للرد على المستخدمين.</p>
+<div id="chat">
+<div class="msg bot">مرحباً بك في PIZZA KING 🍕
+أنا مساعد الدعم. كيف أقدر أساعدك؟</div>
+</div>
+<div class="row">
+<input id="chatInput" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">إرسال</button>
+</div>
+<small>المساعد الحالي يرد على الأسئلة الشائعة. الذكاء الاصطناعي المباشر يحتاج API وخادماً آمناً.</small>
+</section>
+
+</main>
+
+<script>
+const OWNER="Witeeal";
+
+let users=JSON.parse(
+localStorage.getItem("pizza_users")||"[]"
+);
+
+const featureNames=[
+["support","الدعم الآلي"],
+["silver","SILVER FEATURES"],
+["premium","PREMIUM FEATURES"],
+["emotes","الإيماءات التجميلية"],
+["announcements","الإعلانات"],
+["userManagement","إدارة المستخدمين"]
+];
+
+let features=JSON.parse(
+localStorage.getItem("pizza_features")||"null"
+);
+
+if(!features){
+features={
+support:true,
+silver:true,
+premium:true,
+emotes:true,
+announcements:true,
+userManagement:true
+};
 }
 
-local rank = Ranks[player.Name] or "SILVER USER"
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "PIZZA_KING"
-gui.ResetOnSpawn = false
-
-gui.Parent = player:WaitForChild("PlayerGui")
-
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 280, 0, 300)
-frame.Position = UDim2.new(0.5, -140, 0.5, -150)
-frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
-frame.Parent = gui
-
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 14)
-corner.Parent = frame
-
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 55)
-title.BackgroundTransparency = 1
-title.Text = "🍕 PIZZA KING"
-title.TextColor3 = Color3.fromRGB(255, 190, 50)
-title.TextSize = 25
-title.Font = Enum.Font.GothamBold
-title.Parent = frame
-
-local rankLabel = Instance.new("TextLabel")
-rankLabel.Position = UDim2.new(0, 10, 0, 65)
-rankLabel.Size = UDim2.new(1, -20, 0, 35)
-rankLabel.BackgroundTransparency = 1
-rankLabel.Text = "RANK: " .. rank
-rankLabel.TextColor3 = Color3.new(1, 1, 1)
-rankLabel.TextSize = 17
-rankLabel.Parent = frame
-
-local features = {
-    "PIZZA Settings",
-    "Premium Features",
-    "Silver Features",
-    "User Information"
+function save(){
+localStorage.setItem("pizza_users",JSON.stringify(users));
+render();
 }
 
-for i, name in ipairs(features) do
-    local button = Instance.new("TextButton")
-    button.Position = UDim2.new(0, 15, 0, 110 + (i - 1) * 43)
-    button.Size = UDim2.new(1, -30, 0, 35)
-    button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-    button.TextColor3 = Color3.new(1, 1, 1)
-    button.Text = name
-    button.TextSize = 14
-    button.Parent = frame
+function addUser(){
+let name=document.getElementById("username").value.trim();
+let rank=document.getElementById("rank").value;
 
-    local btnCorner = Instance.new("UICorner")
-    btnCorner.CornerRadius = UDim.new(0, 8)
-    btnCorner.Parent = button
-end
+if(!name)return alert("اكتب اسم المستخدم");
+if(name.toLowerCase()===OWNER.toLowerCase())
+return alert("هذا حساب المالك");
+
+if(users.some(u=>u.name.toLowerCase()===name.toLowerCase()))
+return alert("المستخدم موجود");
+
+users.push({name,rank});
+document.getElementById("username").value="";
+save();
+}
+
+function changeRank(i,value){
+users[i].rank=value;
+save();
+}
+
+function removeUser(i){
+if(confirm("هل تريد حذف المستخدم؟")){
+users.splice(i,1);
+save();
+}
+}
+
+function renderFeatures(){
+document.getElementById("features").innerHTML=
+featureNames.map(([key,name])=>`
+<label class="feature">
+<input type="checkbox" id="f_${key}"
+${features[key]?"checked":""}>
+${name}
+</label>
+`).join("");
+}
+
+function saveFeatures(){
+featureNames.forEach(([key])=>{
+features[key]=document.getElementById("f_"+key).checked;
+});
+
+localStorage.setItem(
+"pizza_features",JSON.stringify(features)
+);
+alert("تم حفظ الإعدادات");
+}
+
+function render(){
+document.getElementById("users").innerHTML=
+users.map((u,i)=>`
+<div class="user">
+<b>${escapeHTML(u.name)}</b>
+<select onchange="changeRank(${i},this.value)">
+${["SILVER USER","PREMIUM","PREMIUM ADMIN","OWNER ASSISTANT"]
+.map(r=>`<option ${u.rank===r?"selected":""}>${r}</option>`)
+.join("")}
+</select>
+<button class="danger" onclick="removeUser(${i})">DELETE</button>
+</div>
+`).join("")||"<small>لا يوجد مستخدمون</small>";
+
+document.getElementById("stats").textContent=
+"Total: "+(users.length+1)+
+" | Premium: "+users.filter(u=>u.rank==="PREMIUM").length+
+" | Admin: "+users.filter(u=>u.rank.includes("ADMIN")).length;
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function addMessage(text,type){
+let div=document.createElement("div");
+div.className="msg "+type;
+div.textContent=text;
+let chat=document.getElementById("chat");
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function getReply(q){
+q=q.toLowerCase();
+
+if(/مرحبا|هلا|السلام|hello/.test(q))
+return "أهلاً بك في PIZZA KING 🍕";
+
+if(/premium|بريميوم|رتبة|ترقية/.test(q))
+return "رتبنا هي SILVER USER و PREMIUM و PREMIUM ADMIN و OWNER ASSISTANT.";
+
+if(/دعم|مساعدة|مشكلة/.test(q))
+return "حياك في دعم PIZZA. اشرح المشكلة بدون إرسال كلمات مرور أو رموز سرية.";
+
+if(/حساب|تسجيل|دخول/.test(q))
+return "نظام تسجيل الدخول الموثّق يحتاج ربط خادم وقاعدة بيانات.";
+
+if(/روبلوكس|roblox|ماب|سكربت/.test(q))
+return "PIZZA يدير مزايا الموقع وتجارب Roblox التي تملكها أو لديك إذن بإدارتها.";
+
+if(/مالك|owner|witeeal/.test(q))
+return "اسم OWNER المعروض في النظام هو Witeeal.";
+
+return "وصل سؤالك! وضّح لي المشكلة أكثر وسأحاول مساعدتك.";
+}
+
+function sendMessage(){
+let input=document.getElementById("chatInput");
+let q=input.value.trim();
+if(!q)return;
+
+addMessage(q,"human");
+input.value="";
+
+setTimeout(()=>{
+addMessage(getReply(q),"bot");
+},300);
+}
+
+renderFeatures();
+render();
+</script>
+</body>
+</html>
